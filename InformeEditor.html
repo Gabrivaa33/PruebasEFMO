@@ -431,6 +431,13 @@
             buildTableRows('suplentesTable', 9);
             buildCambioRows(7);
             buildGolesRows(10);
+
+            // Listeners para auto-rellenar dorsal y actualizar squad
+            document.addEventListener('change', (e) => {
+                if (e.target.classList.contains('p-id')) {
+                    onPlayerSelected(e.target);
+                }
+            });
         }
 
         function renderCatalog() {
@@ -444,24 +451,27 @@
             ).join('');
         }
 
-        function buildTableRows(id, count) {
-            const tbody = document.getElementById(id);
-            tbody.innerHTML = '';
+        function getPlayerOptions() {
             const mainPlayers = PLAYERS.filter(p => !p.special);
             const special = PLAYERS.filter(p => p.special);
-
-            const playerOptions = `<option value="">-- Seleccionar --</option>
+            return `<option value="">-- Seleccionar --</option>
       <optgroup label="Plantilla">
         ${mainPlayers.map(p => `<option value="${p.id}">${p.name} (${p.pos})</option>`).join('')}
       </optgroup>
       <optgroup label="Otros/Cedidos">
         ${special.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
       </optgroup>`;
+        }
+
+        function buildTableRows(id, count) {
+            const tbody = document.getElementById(id);
+            tbody.innerHTML = '';
+            const options = getPlayerOptions();
 
             for (let i = 1; i <= count; i++) {
                 tbody.innerHTML += `<tr>
         <td style="color:var(--muted)">${i}</td>
-        <td><select class="p-id">${playerOptions}</select></td>
+        <td><select class="p-id">${options}</select></td>
         <td><input type="text" class="p-dorsal" placeholder="10"></td>
         <td><input type="text" class="p-rating" placeholder="7,0"></td>
         <td><input type="number" class="p-goals" value="0"></td>
@@ -482,13 +492,12 @@
         function buildCambioRows(count) {
             const tbody = document.getElementById('cambiosTable');
             tbody.innerHTML = '';
-            const playerOptions = `<option value="">-- Jugador --</option>${PLAYERS.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}`;
             for (let i = 1; i <= count; i++) {
                 tbody.innerHTML += `<tr>
         <td style="color:var(--muted)">${i}</td>
         <td><input type="number" class="c-min" placeholder="45"></td>
-        <td><select class="c-sale">${playerOptions}</select></td>
-        <td><select class="c-entra">${playerOptions}</select></td>
+        <td><select class="c-sale squad-only"><option value="">-- Sale --</option></select></td>
+        <td><select class="c-entra squad-only"><option value="">-- Entra --</option></select></td>
       </tr>`;
             }
         }
@@ -496,15 +505,72 @@
         function buildGolesRows(count) {
             const tbody = document.getElementById('golesTable');
             tbody.innerHTML = '';
-            const playerOptions = `<option value="">-- Jugador --</option>${PLAYERS.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}`;
             for (let i = 1; i <= count; i++) {
                 tbody.innerHTML += `<tr>
         <td style="color:var(--muted)">${i}</td>
         <td><input type="number" class="g-min" placeholder="20"></td>
-        <td><select class="g-goal">${playerOptions}</select></td>
-        <td><select class="g-asist">${playerOptions}</select></td>
+        <td><select class="g-goal squad-only"><option value="">-- Goleador --</option></select></td>
+        <td><select class="g-asist squad-only"><option value="">-- Asistente --</option></select></td>
       </tr>`;
             }
+        }
+
+        // ── Handlers ──
+        function onPlayerSelected(selectEl) {
+            const pid = parseInt(selectEl.value);
+            const row = selectEl.closest('tr');
+
+            // Auto-rellenar dorsal
+            if (pid) {
+                const player = PLAYERS.find(p => p.id === pid);
+                if (player) {
+                    row.querySelector('.p-dorsal').value = player.dorsal;
+                }
+            } else {
+                row.querySelector('.p-dorsal').value = '';
+            }
+
+            // Validar duplicados en la misma tabla o entre titulares/suplentes
+            checkSquadDuplicates();
+
+            // Actualizar selectores de cambios y goles
+            updateSquadSelects();
+        }
+
+        function checkSquadDuplicates() {
+            const selected = [];
+            document.querySelectorAll('.p-id').forEach(s => {
+                if (s.value) {
+                    if (selected.includes(s.value)) {
+                        s.style.borderColor = 'var(--red)';
+                        showToast("Aviso: Jugador repetido en la convocatoria");
+                    } else {
+                        s.style.borderColor = 'var(--border)';
+                        selected.push(s.value);
+                    }
+                }
+            });
+        }
+
+        function updateSquadSelects() {
+            // Obtener IDs de todos los seleccionados en Titulares y Suplentes
+            const squadIds = Array.from(document.querySelectorAll('.p-id'))
+                .map(s => s.value)
+                .filter(v => v !== "");
+
+            // Crear opciones
+            let options = '<option value="">-- Seleccionar --</option>';
+            squadIds.forEach(id => {
+                const p = PLAYERS.find(x => x.id == id);
+                if (p) options += `<option value="${p.id}">${p.name}</option>`;
+            });
+
+            // Aplicar a todos los selects de tipo "squad-only"
+            document.querySelectorAll('.squad-only').forEach(select => {
+                const currentVal = select.value;
+                select.innerHTML = options;
+                select.value = currentVal; // Mantener valor si sigue en el squad
+            });
         }
 
         // ── Logic ──
@@ -539,6 +605,9 @@
             }
             fillTable('titularesTable', j.titulares);
             fillTable('suplentesTable', j.suplentes);
+
+            // Importante: Actualizar opciones antes de cargar cambios/goles
+            updateSquadSelects();
 
             // Cambios
             const cRows = document.querySelectorAll('#cambiosTable tr');
@@ -576,6 +645,19 @@
         function collectData() {
             const jornada = parseInt(document.getElementById('fJornada').value);
             if (!jornada) return alert("Indica el número de jornada");
+
+            // Verificar duplicados una última vez
+            const selected = [];
+            let hasDupes = false;
+            document.querySelectorAll('.p-id').forEach(s => {
+                if (s.value) {
+                    if (selected.includes(s.value)) hasDupes = true;
+                    selected.push(s.value);
+                }
+            });
+            if (hasDupes) {
+                if (!confirm("Hay jugadores repetidos en la convocatoria. ¿Deseas continuar de todas formas?")) return null;
+            }
 
             function getList(tbodyId) {
                 const list = [];
@@ -661,6 +743,7 @@
             buildTableRows('suplentesTable', 9);
             buildCambioRows(7);
             buildGolesRows(10);
+            updateSquadSelects();
         }
 
         function deleteJornada() {
