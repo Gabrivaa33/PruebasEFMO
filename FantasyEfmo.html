@@ -1,0 +1,2394 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fantasy EFMO</title>
+  <link rel="icon" href="favicon.ico">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="players.js"></script>
+  <script src="matchData.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+      --primary: #0f172a;
+      --secondary: #1e293b;
+      --accent: #f59e0b;
+      --text: #f1f5f9;
+      --text-light: #cbd5e1;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #dc2626;
+      --goalkeeper: #f97316;
+      --defender: #3b82f6;
+      --midfielder: #10b981;
+      --attacker: #ef4444;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0c4a6e 0%, #1e3a8a 50%, #1e1b4b 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding: 1.5rem;
+      background: rgba(30, 41, 59, 0.7);
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(to right, #fbbf24, #f59e0b, #d97706);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 1024px) {
+      .dashboard {
+        grid-template-columns: 320px 1fr;
+      }
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: rgba(30, 41, 59, 0.7);
+      border-radius: 16px;
+      padding: 1.5rem;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-header i {
+      margin-right: 0.75rem;
+      font-size: 1.25rem;
+      color: var(--accent);
+    }
+
+    .card-header h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 1rem 0.5rem;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stat-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-light);
+    }
+
+    .filter-group {
+      margin-bottom: 1rem;
+    }
+
+    .filter-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--text-light);
+    }
+
+    .filter-select {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      font-size: 0.875rem;
+      transition: all 0.2s;
+    }
+
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+    }
+
+    .news-container {
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 0.5rem;
+    }
+
+    .news-item {
+      padding: 0.875rem;
+      margin-bottom: 0.75rem;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.5);
+      border-left: 3px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .news-item:hover {
+      background: rgba(15, 23, 42, 0.7);
+      border-left-color: var(--accent);
+    }
+
+    .news-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+      margin-bottom: 0.25rem;
+      color: var(--accent);
+    }
+
+    .news-text {
+      font-size: 0.75rem;
+      color: var(--text-light);
+    }
+
+    .players-section {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .players-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .players-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .players-count {
+      font-size: 0.875rem;
+      color: var(--text-light);
+    }
+
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .player-card {
+      background: rgba(30, 41, 59, 0.7);
+      border-radius: 16px;
+      padding: 1.5rem;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .player-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.3);
+    }
+
+    .player-card.available {
+      border: 4px solid var(--success);
+    }
+
+    .player-card.injured {
+      border: 4px solid var(--danger);
+    }
+
+    .player-card.doubt {
+      border: 4px solid var(--warning);
+    }
+
+    /* Estilo para jugadores especiales (de otros equipos) */
+    .player-card.special-player {
+      opacity: 0.85;
+      border: 2px dashed #6b7280 !important;
+      background: rgba(107, 114, 128, 0.1);
+    }
+
+    .player-card.special-player:hover {
+      opacity: 1;
+      transform: translateY(-3px);
+    }
+
+    .player-card.special-player .player-name {
+      color: #9ca3af;
+    }
+
+    .player-card.special-player .points-value {
+      color: #9ca3af;
+    }
+
+    .player-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+    }
+
+    .player-info {
+      flex: 1;
+    }
+
+    .player-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .player-position {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .position-goalkeeper {
+      background: rgba(249, 115, 22, 0.2);
+      color: #fdba74;
+      border: 1px solid rgba(249, 115, 22, 0.3);
+    }
+
+    .position-defender {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .position-midfielder {
+      background: rgba(16, 185, 129, 0.2);
+      color: #86efac;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .position-attacker {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .player-points {
+      text-align: right;
+    }
+
+    .points-label {
+      font-size: 1rem;
+      color: var(--text-light);
+      margin-bottom: 0.25rem;
+      font-weight: 600;
+    }
+
+    .points-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+    }
+
+    .points-avg {
+      font-size: 1rem;
+      color: var(--text-light);
+      font-weight: 500;
+    }
+
+    .player-performance {
+      margin-bottom: 1rem;
+    }
+
+    .performance-label {
+      font-size: 0.75rem;
+      color: var(--text-light);
+      margin-bottom: 0.5rem;
+    }
+
+    .performance-badges {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .score-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .score-red {
+      background: linear-gradient(135deg, #ff3200, #dc2626);
+      color: white;
+    }
+
+    .score-gray {
+      background: linear-gradient(135deg, #d6d6d6, #a3a3a3);
+      color: #000;
+    }
+
+    .score-yellow {
+      background: linear-gradient(135deg, #ffff42, #eab308);
+      color: #000;
+    }
+
+    .score-green {
+      background: linear-gradient(135deg, #23d750, #16a34a);
+      color: #000;
+    }
+
+    .score-blue {
+      background: linear-gradient(135deg, #4bffff, #0ea5e9);
+      color: #000;
+    }
+
+    .score-null {
+      background: linear-gradient(135deg, #d6d6d6, #a3a3a3);
+      color: #000;
+    }
+
+    .player-status {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.5rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .status-available {
+      background: linear-gradient(135deg, var(--success), #059669);
+      color: white;
+    }
+
+    .status-injured {
+      background: linear-gradient(135deg, var(--danger), #b91c1c);
+      color: white;
+    }
+
+    .status-doubt {
+      background: linear-gradient(135deg, var(--warning), #d97706);
+      color: #000;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: rgba(30, 41, 59, 0.95);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 800px;
+      max-height: 90vh;
+      overflow-y: auto;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      transform: scale(0.9);
+      transition: all 0.3s ease;
+    }
+
+    .modal-overlay.active .modal {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 1.5rem 1.5rem 0;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-player-info {
+      flex: 1;
+    }
+
+    .modal-player-name {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-player-position {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-goalkeeper {
+      background: rgba(249, 115, 22, 0.2);
+      color: #fdba74;
+      border: 1px solid rgba(249, 115, 22, 0.3);
+    }
+
+    .modal-defender {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .modal-midfielder {
+      background: rgba(16, 185, 129, 0.2);
+      color: #86efac;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .modal-attacker {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-light);
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      padding: 0 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-stat {
+      background: rgba(15, 23, 42, 0.7);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .modal-stat-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 0.25rem;
+    }
+
+    .modal-stat-label {
+      font-size: 0.75rem;
+      color: var(--text-light);
+    }
+
+    .modal-news {
+      padding: 0 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-news-item {
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .modal-news-doubt {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    .modal-news-injury {
+      background: rgba(220, 38, 38, 0.1);
+      border: 1px solid rgba(220, 38, 38, 0.2);
+    }
+
+    .modal-news-title {
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .modal-news-doubt .modal-news-title {
+      color: var(--warning);
+    }
+
+    .modal-news-injury .modal-news-title {
+      color: var(--danger);
+    }
+
+    .modal-news-title i {
+      margin-right: 0.5rem;
+    }
+
+    .modal-news-text {
+      font-size: 0.875rem;
+      color: var(--text-light);
+    }
+
+    .modal-performances {
+      padding: 0 1.5rem 1.5rem;
+    }
+
+    .modal-performances-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .modal-performances-title i {
+      margin-right: 0.5rem;
+      color: var(--accent);
+    }
+
+    .performance-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem;
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+    }
+
+    .performance-match {
+      font-weight: 600;
+    }
+
+    .performance-comment {
+      font-size: 0.875rem;
+      color: var(--text-light);
+    }
+
+    /* Separador para jugadores especiales */
+    .special-players-separator {
+      grid-column: 1 / -1;
+      margin: 2rem 0 1rem;
+      text-align: center;
+      position: relative;
+    }
+
+    .special-players-separator::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    }
+
+    .special-players-separator span {
+      background: rgba(30, 41, 59, 0.9);
+      padding: 0.5rem 1.5rem;
+      border-radius: 20px;
+      font-size: 0.875rem;
+      color: #9ca3af;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Scrollbar personalizado */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.5);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.8);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-container">
+    <header class="header">
+      <h1>Fantasy EFMO</h1>
+    </header>
+
+    <div class="dashboard">
+      <div class="sidebar">
+        <div class="card">
+          <div class="card-header">
+            <i class="fas fa-chart-pie"></i>
+            <h2>Resumen del Equipo</h2>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-icon"><i class="fas fa-users"></i></div>
+              <div class="stat-value" id="playerCount">25</div>
+              <div class="stat-label">Jugadores</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-icon"><i class="fas fa-user-injured"></i></div>
+              <div class="stat-value" id="injuredCount">0</div>
+              <div class="stat-label">Lesionados</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-icon"><i class="fas fa-question-circle"></i></div>
+              <div class="stat-value" id="doubtCount">0</div>
+              <div class="stat-label">Con Duda</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <i class="fas fa-filter"></i>
+            <h2>Filtros</h2>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label">Posición</label>
+            <select id="positionFilter" class="filter-select">
+              <option value="all">Todas las posiciones</option>
+              <option value="Portero">Portero</option>
+              <option value="Defensa">Defensa</option>
+              <option value="Centrocampista">Centrocampista</option>
+              <option value="Atacante">Atacante</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label">Estado</label>
+            <select id="statusFilter" class="filter-select">
+              <option value="all">Todos los estados</option>
+              <option value="OK">Disponible</option>
+              <option value="Lesionado">Lesionado</option>
+              <option value="Duda">Duda</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <i class="fas fa-newspaper"></i>
+            <h2>Noticias del Equipo</h2>
+          </div>
+          <div id="injuryFeed" class="news-container">
+            <!-- Las noticias se cargarán aquí -->
+          </div>
+        </div>
+      </div>
+
+      <div class="players-section">
+        <div class="players-header">
+          <h2 class="players-title">Plantilla del Equipo</h2>
+          <div class="players-count">Mostrando <span id="showingCount">25</span> de <span id="totalPlayers">25</span>
+            jugadores</div>
+        </div>
+        <div id="gridView" class="players-grid">
+          <!-- Las tarjetas de jugadores se cargarán aquí -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de estadísticas -->
+  <div id="statModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-player-info">
+          <h3 id="modalName" class="modal-player-name">Nombre del Jugador</h3>
+          <div id="modalPosition" class="modal-player-position modal-goalkeeper">Portero</div>
+          <div id="modalStatus" class="player-status status-available">Disponible</div>
+        </div>
+        <button id="closeModal" class="modal-close">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="modal-stats">
+        <div class="modal-stat">
+          <div id="modalPoints" class="modal-stat-value">0</div>
+          <div class="modal-stat-label">Puntos Totales</div>
+        </div>
+        <div class="modal-stat">
+          <div id="modalMinutes" class="modal-stat-value">0</div>
+          <div class="modal-stat-label">Minutos</div>
+        </div>
+        <div class="modal-stat">
+          <div id="modalAvgPoints" class="modal-stat-value">0</div>
+          <div class="modal-stat-label">Media Puntos</div>
+        </div>
+        <div class="modal-stat">
+          <div id="modalGoals" class="modal-stat-value">0</div>
+          <div class="modal-stat-label">Goles</div>
+        </div>
+        <div class="modal-stat">
+          <div id="modalAssists" class="modal-stat-value">0</div>
+          <div class="modal-stat-label">Asistencias</div>
+        </div>
+        <div class="modal-stat">
+          <div id="modalCards" class="modal-stat-value">0</div>
+          <div class="modal-stat-label">Tarjetas</div>
+        </div>
+      </div>
+
+      <div id="modalNews" class="modal-news">
+        <!-- Noticias específicas del jugador se cargarán aquí -->
+      </div>
+
+      <div class="modal-performances">
+        <h4 class="modal-performances-title">
+          <i class="fas fa-chart-line"></i>
+          Últimas actuaciones
+        </h4>
+        <div id="modalPerformances">
+          <!-- Las actuaciones se cargarán aquí -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Datos de jugadores y noticias
+    // {points:null, minutes:0, goals:0, assists:0, cards:0, comment:'-'}
+    const players = [
+      {
+        id: 1, name: 'J. Agudo', pos: 'Portero', status: 'OK', special: false, performances: [
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 54, goals: 0, assists: 0, cards: 0, comment: '↪️ (Sin grabación)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 1, comment: '🟨' },
+          { points: 3, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,7)' },
+          { points: 10, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(8,3)' },
+          { points: null, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(-)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(Sin grabación)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+        ]
+      },
+
+      {
+        id: 2, name: 'Gabri', pos: 'Portero', status: 'OK', special: false, performances: [
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 1, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,3)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: 8, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,7)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: 12, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(9,4)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,1)' },
+          { points: 2, minutes: 10, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,5)' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,0)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: 0, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,0)' },
+          { points: 1, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,3)' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,8)' },
+          { points: 11, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(9,0)' },
+          { points: -1, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(5,9)' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,8)' },
+          { points: 5, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↪️ (7,1)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: 8, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,6)' },
+          { points: 10, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(8,5)' },
+          { points: 9, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (7,9)' },
+          { points: 7, minutes: 90, goals: 0, assists: 1, cards: 0, comment: '🅰️ (7,3+🅰️)' },
+          { points: 11, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(8,9)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,1)' },
+          { points: 6, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,3)' },
+        ]
+      },
+
+      {
+        id: 3, name: 'Álvaro', pos: 'Portero', status: 'Duda', special: false, performances: [
+          { points: 2, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,5)' },
+          { points: null, minutes: 36, goals: 0, assists: 0, cards: 0, comment: '↩️ (Sin grabación)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,1)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: 2, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,5)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: 2, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,5)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: 12, minutes: 80, goals: 0, assists: 0, cards: 0, comment: '↪️ (9,9)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: -3, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(5,0)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+        ]
+      },
+
+      {
+        id: 4, name: 'Luisja', pos: 'Defensa', status: 'OK', special: false, performances: [
+          { points: 6, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,2)' },
+          { points: null, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (Sin grabación)' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (6,8)' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,9)' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (7,1)' },
+          { points: 11, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(8,6)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 11, minutes: 90, goals: 0, assists: 1, cards: 0, comment: '🅰️ (8,0+🅰️)' },
+          { points: 6, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,3)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,0)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 10, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (8,1)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 11, minutes: 90, goals: 1, assists: 0, cards: 0, comment: '⚽ (7,3+⚽)' },
+          { points: 5, minutes: 64, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (7,0)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+        ]
+      },
+
+      {
+        id: 5, name: 'J. Martínez', pos: 'Centrocampista', status: 'OK', special: false, performances: [
+          { points: 3, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (6,7)' },
+          { points: null, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (Sin grabación)' },
+          { points: 9, minutes: 63, goals: 1, assists: 0, cards: 0, comment: '↪️⚽ (7,3+⚽)' },
+          { points: 3, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,6)' },
+          { points: 6, minutes: 90, goals: 0, assists: 1, cards: 0, comment: '🅰️ (7,0+🅰️)' },
+          { points: 3, minutes: 62, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (6,7)' },
+          { points: 6, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (7,3)' },
+          { points: 7, minutes: 52, goals: 0, assists: 0, cards: 1, comment: '🟨 (7,4)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Sancionado' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (7,1)' },
+          { points: 2, minutes: 87, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (6,5)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 3, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,6)' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (7,1)' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,9)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 12, minutes: 65, goals: 1, assists: 0, cards: 0, comment: '↪️⚽ (7,4+⚽)' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,0)' },
+          { points: null, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(-)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: 8, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,6)' },
+          { points: 8, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,6)' },
+          { points: 2, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,4)' },
+          { points: 7, minutes: 90, goals: 0, assists: 1, cards: 1, comment: '🟨🅰️ (7,3+🅰️)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+        ]
+      },
+
+      {
+        id: 6, name: 'Rafa Crooke', pos: 'Defensa', status: 'OK', special: false, performances: [
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 26, goals: 0, assists: 0, cards: 0, comment: '↩️ (Sin grabación)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 0, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (6,0)' },
+          { points: 9, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,8)' },
+          { points: 7, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,4)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 1, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,3)' },
+          { points: 3, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,6)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 6, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,3)' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (7,1)' },
+          { points: 1, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (6,2)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 1, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,3)' },
+          { points: 3, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,6)' },
+          { points: null, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(-)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 3, minutes: 29, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,7)' },
+          { points: 2, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,5)' },
+          { points: null, minutes: 26, goals: 0, assists: 0, cards: 0, comment: '↩️ (Sin grabación)' },
+          { points: 2, minutes: 30, goals: 0, assists: 0, cards: 0, comment: '🟨↩️ (6,5)' },
+          { points: 9, minutes: 90, goals: 0, assists: 1, cards: 0, comment: '🅰️ (7,6+🅰️)' },
+        ]
+      },
+
+      {
+        id: 7, name: 'Jacobo', pos: 'Defensa', status: 'OK', special: false, performances: [
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: 4, minutes: 63, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,9)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: -8, minutes: 53, goals: 0, assists: 0, cards: 0, comment: '🟥 (5,4+🟥)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Sancionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Sancionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Sancionado' },
+          { points: 5, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↪️ (7,0)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 4, minutes: 82, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,8)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: -1, minutes: 26, goals: 0, assists: 0, cards: 1, comment: '🟨↩️ (5,8)' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (7,0)' },
+          { points: 4, minutes: 45, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (6,9)' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (6,8)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: 8, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,6)' },
+          { points: 8, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (7,6)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Sancionado' },
+          { points: 5, minutes: 61, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (7,0)' },
+          { points: 6, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,2)' },
+          { points: null, minutes: 34, goals: 0, assists: 0, cards: 1, comment: '🟨↩️ (Sin grabación)' },
+          { points: 1, minutes: 83, goals: 0, assists: 0, cards: 0, comment: '↪️🔴 (6,2)' },
+          { points: 1, minutes: 59, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,2)' },
+        ]
+      },
+
+      {
+        id: 8, name: 'Rodri', pos: 'Defensa', status: 'Duda', special: false, performances: [
+          { points: 2, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,4)' },
+          { points: null, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(Sin grabación)' },
+          { points: 1, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,3)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 2, minutes: 65, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,4)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: -2, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(5,6)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 2, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (6,4)' },
+          { points: 4, minutes: 29, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,8)' },
+          { points: 6, minutes: 64, goals: 0, assists: 0, cards: 0, comment: '↪️ (7,2)' },
+          { points: 2, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,4)' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (6,9)' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,8)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 4, minutes: 60, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (6,8)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+        ]
+      },
+
+      {
+        id: 9, name: 'Adriano', pos: 'Defensa', status: 'OK', special: false, performances: [
+          { points: 9, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,8)' },
+          { points: null, minutes: 64, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (Sin grabación)' },
+          { points: 2, minutes: 27, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,4)' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,0)' },
+          { points: 8, minutes: 68, goals: 0, assists: 0, cards: 0, comment: '↪️ (7,6)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: -1, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '🟥 (7,0+🟥)' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,9)' },
+          { points: 8, minutes: 90, goals: 0, assists: 1, cards: 0, comment: '🅰️ (7,4+🅰️)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,8)' },
+          { points: -1, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(5,8)' },
+          { points: 2, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,4)' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,8)' },
+          { points: 7, minutes: 61, goals: 0, assists: 0, cards: 0, comment: '↪️ (7,5)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: 4, minutes: 18, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,8)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 64, goals: 0, assists: 0, cards: 0, comment: '↪️ (Sin grabación)' },
+          { points: 3, minutes: 30, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,6)' },
+          { points: 3, minutes: 8, goals: 0, assists: 0, cards: 0, comment: '↩️↪️ (6,6)' },
+        ]
+      },
+
+      {
+        id: 10, name: 'Á. Infante', pos: 'Defensa', status: 'OK', special: false, performances: [
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: 6, minutes: 22, goals: 0, assists: 0, cards: 0, comment: '↩️ (7,2)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 3, minutes: 25, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,6)' },
+          { points: 4, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,8)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 3, minutes: 8, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,6)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(-)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 2, minutes: 32, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,5)' },
+          { points: 10, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(8,0)' },
+          { points: 4, minutes: 72, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,9)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 56, goals: 0, assists: 0, cards: 0, comment: '↪️ (Sin grabación)' },
+          { points: 2, minutes: 7, goals: 0, assists: 0, cards: 1, comment: '🟨↩️ (6,5)' },
+          { points: 2, minutes: 23, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,4)' },
+        ]
+      },
+
+      {
+        id: 11, name: 'A. Molina', pos: 'Centrocampista', status: 'OK', special: false, performances: [
+          { points: 4, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,8)' },
+          { points: null, minutes: 75, goals: 0, assists: 0, cards: 0, comment: '↪️ (Sin grabación)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: 2, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,5)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 2, minutes: 2, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,5)' },
+          { points: 11, minutes: 61, goals: 1, assists: 0, cards: 0, comment: '↪️⚽ (7,6+⚽)' },
+          { points: 3, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,7)' },
+          { points: 3, minutes: 15, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,7)' },
+          { points: 1, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,3)' },
+          { points: null, minutes: 3, goals: 0, assists: 0, cards: 0, comment: '↩️ (-)' },
+          { points: 5, minutes: 90, goals: 0, assists: 1, cards: 0, comment: '🅰️ (6,8+🅰️)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 2, minutes: 17, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,4)' },
+          { points: 4, minutes: 61, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,8)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 0, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,1)' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,9)' },
+          { points: 3, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,6)' },
+          { points: 2, minutes: 64, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,4)' },
+          { points: null, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(-)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: 2, minutes: 26, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,5)' },
+          { points: 1, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,2)' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,9)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 2, minutes: 80, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,4)' },
+          { points: null, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(Sin grabación)' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,0)' },
+          { points: 4, minutes: 59, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,8)' },
+        ]
+      },
+
+      {
+        id: 12, name: 'L. Lausín', pos: 'Centrocampista', status: 'OK', special: false, performances: [
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 15, goals: 0, assists: 0, cards: 0, comment: '↩️ (Sin grabación)' },
+          { points: 2, minutes: 20, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,5)' },
+          { points: 3, minutes: 19, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,6)' },
+          { points: 3, minutes: 21, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,7)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: 7, minutes: 70, goals: 0, assists: 1, cards: 0, comment: '↪️🅰️ (7,2+🅰️)' },
+          { points: 6, minutes: 64, goals: 0, assists: 0, cards: 0, comment: '↪️ (7,3)' },
+          { points: 4, minutes: 32, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,8)' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,1)' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,1)' },
+          { points: null, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↩️ (-)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: 3, minutes: 17, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,6)' },
+          { points: 5, minutes: 76, goals: 0, assists: 0, cards: 0, comment: '↪️ (7,0)' },
+          { points: 6, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,2)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,0)' },
+          { points: null, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(Sin grabación)' },
+          { points: 6, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,2)' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,1)' },
+        ]
+      },
+
+      {
+        id: 13, name: 'J. Zarcero', pos: 'Defensa', status: 'Duda', special: false, performances: [
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,0)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (6,8)' },
+          { points: 7, minutes: 71, goals: 0, assists: 0, cards: 0, comment: '↪️ (7,4)' },
+          { points: 3, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,7)' },
+          { points: 9, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,9)' },
+          { points: 6, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (7,3)' },
+          { points: 6, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,3)' },
+          { points: 8, minutes: 90, goals: 0, assists: 1, cards: 0, comment: '🅰️ (7,5+🅰️)' },
+          { points: 8, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,6)' },
+          { points: 3, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,7)' },
+          { points: 1, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,2)' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,9)' },
+          { points: 5, minutes: 79, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (7,0)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: 3, minutes: 64, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,7)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 26, goals: 0, assists: 0, cards: 0, comment: '↩️ (Sin grabación)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 5, minutes: 31, goals: 0, assists: 0, cards: 0, comment: '↩️ (7,0)' },
+        ]
+      },
+
+      {
+        id: 14, name: 'Kito', pos: 'Centrocampista', status: 'OK', special: false, performances: [
+          { points: 6, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (7,3)' },
+          { points: null, minutes: 75, goals: 0, assists: 0, cards: 0, comment: '↪️ (Sin grabación)' },
+          { points: 7, minutes: 70, goals: 0, assists: 1, cards: 1, comment: '🟨↪️🅰️ (7,2+🅰️)' },
+          { points: 4, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,8)' },
+          { points: 2, minutes: 68, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (6,5)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (7,0)' },
+          { points: 5, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↪️ (7,0)' },
+          { points: 7, minutes: 75, goals: 0, assists: 0, cards: 0, comment: '↪️ (7,4)' },
+          { points: 7, minutes: 45, goals: 0, assists: 1, cards: 0, comment: '↩️🅰️ (7,2+🅰️)' },
+          { points: 15, minutes: 45, goals: 1, assists: 1, cards: 0, comment: '↩️⚽🅰️ (8,1+⚽+🅰️)' },
+          { points: 3, minutes: 33, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,7)' },
+          { points: 11, minutes: 74, goals: 1, assists: 0, cards: 0, comment: '↪️⚽ (7,6+⚽)' },
+          { points: 6, minutes: 90, goals: 0, assists: 1, cards: 1, comment: '🟨🅰️ (7,0+🅰️)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Sancionado' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (7,0)' },
+          { points: 10, minutes: 64, goals: 1, assists: 0, cards: 0, comment: '↪️⚽🅿️ (7,5+⚽🅿️)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 2, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,4)' },
+          { points: 0, minutes: 45, goals: 0, assists: 0, cards: 1, comment: '🟨↩️ (6,1)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: 8, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,7)' },
+          { points: 6, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,2)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 11, minutes: 90, goals: 1, assists: 0, cards: 0, comment: '⚽🅿️ (7,6+⚽🅿️)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+        ]
+      },
+
+      {
+        id: 15, name: 'Víctor Jaén', pos: 'Centrocampista', status: 'OK', special: false, performances: [
+          { points: 2, minutes: 21, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,4)' },
+          { points: null, minutes: 15, goals: 0, assists: 0, cards: 0, comment: '↩️ (Sin grabación)' },
+          { points: 4, minutes: 63, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (6,8)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 4, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,8)' },
+          { points: -3, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(5,1)' },
+          { points: 3, minutes: 38, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,6)' },
+          { points: -1, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↪️ (5,9)' },
+          { points: 2, minutes: 20, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,5)' },
+          { points: 3, minutes: 10, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,6)' },
+          { points: 3, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,6)' },
+          { points: 2, minutes: 16, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,4)' },
+          { points: 2, minutes: 8, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,4)' },
+          { points: -1, minutes: 11, goals: 0, assists: 0, cards: 0, comment: '↩️ (5,9)' },
+          { points: 1, minutes: 29, goals: 0, assists: 0, cards: 1, comment: '🟨↩️ (6,3)' },
+          { points: 10, minutes: 90, goals: 1, assists: 0, cards: 0, comment: '⚽ (7,2+⚽)' },
+          { points: 10, minutes: 45, goals: 1, assists: 0, cards: 0, comment: '↪️⚽ (7,2+⚽)' },
+          { points: 4, minutes: 73, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,9)' },
+          { points: 2, minutes: 25, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,4)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↪️ (-)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: 2, minutes: 10, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,5)' },
+          { points: 1, minutes: 58, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,2)' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,0)' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,0)' },
+          { points: 4, minutes: 63, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,9)' },
+          { points: null, minutes: 56, goals: 0, assists: 0, cards: 0, comment: '↪️ (Sin grabación)' },
+          { points: 4, minutes: 60, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,9)' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,8)' },
+        ]
+      },
+
+      {
+        id: 16, name: 'Á. Brito', pos: 'Centrocampista', status: 'OK', special: false, performances: [
+          { points: 7, minutes: 72, goals: 0, assists: 0, cards: 0, comment: '↪️ (7,5)' },
+          { points: null, minutes: 75, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (Sin grabación)' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,1)' },
+          { points: 2, minutes: 82, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (6,4)' },
+          { points: 7, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↩️ (7,5)' },
+          { points: 11, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(8,7)' },
+          { points: 8, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,7)' },
+          { points: -1, minutes: 38, goals: 0, assists: 0, cards: 0, comment: '↪️ (5,8)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 4, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,9)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 6, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,3)' },
+          { points: 5, minutes: 73, goals: 0, assists: 0, cards: 0, comment: '↪️ (7,0)' },
+          { points: 7, minutes: 79, goals: 0, assists: 0, cards: 0, comment: '↪️ (7,5)' },
+          { points: 9, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,8)' },
+          { points: 3, minutes: 45, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (6,6)' },
+          { points: 11, minutes: 90, goals: 0, assists: 1, cards: 1, comment: '🟨🅰️ (8,4+🅰️)' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,9)' },
+          { points: 12, minutes: 90, goals: 1, assists: 0, cards: 1, comment: '🟨⚽🅿️ (7,9+⚽🅿️)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Sancionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: 4, minutes: 80, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (6,9)' },
+          { points: 7, minutes: 70, goals: 0, assists: 1, cards: 1, comment: '🟨↪️🅰️ (7,2+🅰️)' },
+          { points: 23, minutes: 70, goals: 3, assists: 2, cards: 0, comment: '↪️⚽⚽⚽🅰️🅰️ (10+⚽⚽⚽+🅰️🅰️)' },
+          { points: 6, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,3)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+        ]
+      },
+
+      {
+        id: 17, name: 'Pablo', pos: 'Centrocampista', status: 'Duda', special: false, performances: [
+          { points: 4, minutes: 69, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (6,9)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: -1, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↩️ (5,8)' },
+          { points: 11, minutes: 70, goals: 1, assists: 0, cards: 0, comment: '↪️⚽ (7,4+⚽)' },
+          { points: 4, minutes: 80, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (6,8)' },
+          { points: 4, minutes: 82, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,8)' },
+          { points: 1, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,2)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 2, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,4)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 4, minutes: 45, goals: 0, assists: 0, cards: 1, comment: '🟨↩️ (6,9)' },
+          { points: 3, minutes: 64, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,6)' },
+          { points: 3, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,6)' },
+          { points: 0, minutes: 64, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (6,0)' },
+          { points: null, minutes: 45, goals: 0, assists: 0, cards: 1, comment: '🟨↩️ (-)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 8, minutes: 25, goals: 0, assists: 1, cards: 1, comment: '🟨↩️🅰️ (7,4+🅰️)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 6, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,2)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,9)' },
+          { points: -2, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨🟥 (6,8+🟥)' },
+        ]
+      },
+
+      {
+        id: 18, name: 'Javi Pardo', pos: 'Centrocampista', status: 'OK', special: false, performances: [
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(Sin grabación)' },
+          { points: 6, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,3)' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,9)' },
+          { points: 4, minutes: 69, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,9)' },
+          { points: 9, minutes: 28, goals: 1, assists: 0, cards: 0, comment: '↩️⚽ (7,2+⚽)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 2, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,5)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 9, minutes: 90, goals: 1, assists: 0, cards: 0, comment: '⚽ (7,0+⚽)' },
+          { points: 6, minutes: 45, goals: 0, assists: 1, cards: 0, comment: '↩️🅰️ (7,1+🅰️)' },
+          { points: 1, minutes: 74, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,3)' },
+          { points: 2, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (6,5)' },
+          { points: 4, minutes: 73, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,9)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,8)' },
+          { points: 0, minutes: 64, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,0)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(-)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: 7, minutes: 80, goals: 0, assists: 1, cards: 0, comment: '↪️🅰️ (7,3+🅰️)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 4, minutes: 77, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,9)' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,0)' },
+          { points: 3, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,7)' },
+          { points: null, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(Sin grabación)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 5, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↪️ (7,0)' },
+        ]
+      },
+
+      {
+        id: 19, name: 'Mario', pos: 'Centrocampista', status: 'OK', special: false, performances: [
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: 6, minutes: 22, goals: 0, assists: 0, cards: 0, comment: '↩️ (7,3)' },
+          { points: 0, minutes: 62, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,0)' },
+          { points: 6, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,2)' },
+          { points: 5, minutes: 82, goals: 0, assists: 0, cards: 0, comment: '↪️ (7,1)' },
+          { points: 6, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,3)' },
+          { points: 6, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↪️ (7,2)' },
+          { points: 3, minutes: 8, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,7)' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,0)' },
+          { points: 3, minutes: 16, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,6)' },
+          { points: 1, minutes: 17, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,2)' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,1)' },
+          { points: 1, minutes: 26, goals: 0, assists: 0, cards: 1, comment: '🟨↩️ (6,3)' },
+          { points: -1, minutes: 26, goals: 0, assists: 0, cards: 0, comment: '↩️ (5,9)' },
+          { points: 2, minutes: 17, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,4)' },
+          { points: 11, minutes: 65, goals: 1, assists: 0, cards: 0, comment: '↪️⚽ (7,4+⚽)' },
+          { points: 0, minutes: 26, goals: 0, assists: 0, cards: 1, comment: '🟨↩️ (6,1)' },
+          { points: null, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(-)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: 6, minutes: 80, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (7,2)' },
+          { points: 3, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,6)' },
+          { points: 6, minutes: 65, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (7,2)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 3, minutes: 27, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,6)' },
+          { points: null, minutes: 34, goals: 0, assists: 0, cards: 0, comment: '↩️ (Sin grabación)' },
+          { points: 6, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,2)' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,9)' },
+        ]
+      },
+
+      {
+        id: 20, name: 'J. Ogayar', pos: 'Centrocampista', status: 'OK', special: false, performances: [
+          { points: 1, minutes: 18, goals: 0, assists: 0, cards: 1, comment: '🟨↩️ (6,3)' },
+          { points: null, minutes: 15, goals: 0, assists: 0, cards: 0, comment: '↩️ (Sin grabación)' },
+          { points: 2, minutes: 27, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,4)' },
+          { points: 3, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,7)' },
+          { points: 3, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,6)' },
+          { points: 5, minutes: 28, goals: 0, assists: 0, cards: 0, comment: '↩️ (7,0)' },
+          { points: 8, minutes: 61, goals: 0, assists: 1, cards: 0, comment: '↪️🅰️ (7,4+🅰️)' },
+          { points: 1, minutes: 66, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,2)' },
+          { points: 3, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,7)' },
+          { points: 2, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,4)' },
+          { points: 4, minutes: 82, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,9)' },
+          { points: 9, minutes: 90, goals: 1, assists: 0, cards: 0, comment: '⚽ (7,2+⚽)' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (7,0)' },
+          { points: 1, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,2)' },
+          { points: 3, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,6)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: -1, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↩️ (5,8)' },
+          { points: 3, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (6,7)' },
+          { points: 9, minutes: 90, goals: 0, assists: 2, cards: 1, comment: '🟨🅰️🅰️ (7,5+🅰️🅰️)' },
+          { points: 0, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (6,1)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Sancionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: 3, minutes: 10, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,6)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 3, minutes: 20, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,6)' },
+          { points: 5, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (7,0)' },
+          { points: 4, minutes: 73, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,9)' },
+          { points: null, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(Sin grabación)' },
+          { points: 5, minutes: 30, goals: 0, assists: 0, cards: 0, comment: '↩️ (7,0)' },
+          { points: 6, minutes: 59, goals: 0, assists: 0, cards: 0, comment: '↪️ (7,2)' },
+        ]
+      },
+
+      {
+        id: 21, name: 'Rodri de Castro', pos: 'Atacante', status: 'OK', special: false, performances: [
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: 3, minutes: 29, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,7)' },
+          { points: 2, minutes: 24, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,4)' },
+          { points: 5, minutes: 75, goals: 0, assists: 0, cards: 0, comment: '↪️ (7,0)' },
+          { points: 3, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,7)' },
+          { points: 4, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,8)' },
+          { points: 3, minutes: 57, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,7)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 0, minutes: 45, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (6,0)' },
+          { points: 1, minutes: 61, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (6,2)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 2, minutes: 26, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,4)' },
+          { points: 3, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,7)' },
+          { points: 4, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,8)' },
+          { points: 3, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,6)' },
+          { points: null, minutes: 10, goals: 0, assists: 0, cards: 0, comment: '↩️ (-)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: 13, minutes: 90, goals: 1, assists: 0, cards: 0, comment: '⚽ (7,9+⚽)' },
+          { points: 6, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,3)' },
+          { points: 6, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(7,3)' },
+          { points: 12, minutes: 90, goals: 1, assists: 0, cards: 0, comment: '⚽ (7,5+⚽)' },
+          { points: 4, minutes: 80, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,8)' },
+          { points: null, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(Sin grabación)' },
+          { points: 4, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,8)' },
+          { points: 3, minutes: 45, goals: 0, assists: 0, cards: 1, comment: '🟨↩️ (6,7)' },
+        ]
+      },
+
+      {
+        id: 22, name: 'H. Panizo', pos: 'Atacante', status: 'Duda', special: false, performances: [
+          { points: 4, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,9)' },
+          { points: null, minutes: 64, goals: 0, assists: 0, cards: 0, comment: '↪️ (Sin grabación)' },
+          { points: 4, minutes: 27, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,9)' },
+          { points: 2, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,4)' },
+          { points: 6, minutes: 68, goals: 0, assists: 0, cards: 0, comment: '↪️ (7,2)' },
+          { points: 2, minutes: 88, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,4)' },
+          { points: 6, minutes: 52, goals: 0, assists: 0, cards: 0, comment: '↩️ (7,3)' },
+          { points: 4, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,9)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 2, minutes: 8, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,4)' },
+          { points: 4, minutes: 74, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,8)' },
+          { points: 9, minutes: 82, goals: 0, assists: 1, cards: 0, comment: '↪️🅰️ (7,6+🅰️)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 0, minutes: 26, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,0)' },
+          { points: null, minutes: 80, goals: 0, assists: 0, cards: 0, comment: '↪️ (-)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: 3, minutes: 73, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,7)' },
+          { points: 11, minutes: 90, goals: 1, assists: 0, cards: 0, comment: '⚽ (7,6+⚽)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: 3, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,6)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 4, minutes: 49, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,9)' },
+          { points: 12, minutes: 31, goals: 1, assists: 0, cards: 0, comment: '↩️⚽ (7,8+⚽)' },
+        ]
+      },
+
+      {
+        id: 23, name: 'Manu Medina', pos: 'Atacante', status: 'OK', special: false, performances: [
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 2, minutes: 8, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,4)' },
+          { points: 2, minutes: 22, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,4)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: 2, minutes: 8, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,4)' },
+          { points: 1, minutes: 15, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,3)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: 1, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,2)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 2, minutes: 11, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,5)' },
+          { points: 1, minutes: 20, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,2)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: 1, minutes: 25, goals: 0, assists: 0, cards: 1, comment: '🟨↩️ (6,2)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: 1, minutes: 10, goals: 0, assists: 0, cards: 1, comment: '🟨↩️ (6,2)' },
+          { points: 2, minutes: 20, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,4)' },
+          { points: 2, minutes: 13, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,5)' },
+          { points: 3, minutes: 21, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,6)' },
+          { points: 1, minutes: 10, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,2)' },
+          { points: null, minutes: 64, goals: 1, assists: 0, cards: 0, comment: '↪️⚽ (Sin grabación)' },
+          { points: 3, minutes: 60, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,7)' },
+          { points: 2, minutes: 31, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,5)' },
+        ]
+      },
+
+      {
+        id: 24, name: 'Manu de V.', pos: 'Atacante', status: 'OK', special: false, performances: [
+          { points: 1, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,3)' },
+          { points: null, minutes: 26, goals: 0, assists: 0, cards: 1, comment: '🟨↩️ (Sin grabación)' },
+          { points: 1, minutes: 27, goals: 0, assists: 0, cards: 1, comment: '🟨↩️ (6,3)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: 2, minutes: 32, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,4)' },
+          { points: 1, minutes: 59, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,2)' },
+          { points: 0, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (6,0)' },
+          { points: 2, minutes: 64, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,4)' },
+          { points: 1, minutes: 64, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (6,3)' },
+          { points: 4, minutes: 58, goals: 1, assists: 0, cards: 0, comment: '🟨🟥↩️⚽ (6,8+🟨🟥+⚽)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Sancionado' },
+          { points: 0, minutes: 64, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,1)' },
+          { points: null, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↪️ (-)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: 7, minutes: 64, goals: 1, assists: 0, cards: 1, comment: '🟨↪️⚽ (6,9+⚽)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Sancionado' },
+          { points: 22, minutes: 90, goals: 3, assists: 1, cards: 0, comment: '⚽⚽⚽🅰️ (9,6+⚽⚽⚽+🅰️)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(Sin grabación)' },
+          { points: 1, minutes: 41, goals: 0, assists: 0, cards: 1, comment: '🟨↪️ (6,2)' },
+          { points: 3, minutes: 59, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,7)' },
+        ]
+      },
+
+      {
+        id: 25, name: 'S. Griñán', pos: 'Atacante', status: 'Lesionado', special: false, performances: [
+          { points: 3, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,6)' },
+          { points: null, minutes: 90, goals: 1, assists: 0, cards: 1, comment: '🟨⚽ (Sin grabación)' },
+          { points: 7, minutes: 63, goals: 1, assists: 0, cards: 0, comment: '↪️⚽🅿️ (6,8+⚽🅿️)' },
+          { points: 0, minutes: 45, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,1)' },
+          { points: 11, minutes: 90, goals: 2, assists: 0, cards: 1, comment: '🟨⚽⚽ (7,0+⚽)' },
+          { points: 8, minutes: 90, goals: 1, assists: 0, cards: 0, comment: '⚽ (7,1+⚽)' },
+          { points: -1, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(5,8)' },
+          { points: 17, minutes: 90, goals: 2, assists: 0, cards: 1, comment: '🟨⚽⚽ (8,6+⚽⚽)' },
+          { points: 8, minutes: 90, goals: 1, assists: 0, cards: 0, comment: '⚽ (7,0+⚽)' },
+          { points: 2, minutes: 90, goals: 0, assists: 0, cards: 0, comment: '(6,5)' },
+          { points: 16, minutes: 90, goals: 2, assists: 0, cards: 0, comment: '⚽⚽ (8,2+⚽⚽)' },
+          { points: 2, minutes: 16, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,4)' },
+          { points: 2, minutes: 58, goals: 0, assists: 0, cards: 0, comment: '↪️ (6,5)' },
+          { points: 9, minutes: 31, goals: 1, assists: 0, cards: 0, comment: '↩️⚽ (7,2+⚽)' },
+          { points: 2, minutes: 29, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,5)' },
+          { points: 1, minutes: 26, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,3)' },
+          { points: 6, minutes: 26, goals: 0, assists: 1, cards: 0, comment: '↩️🅰️ (7,0+🅰️)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 1, minutes: 26, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,2)' },
+          { points: null, minutes: 90, goals: 0, assists: 0, cards: 1, comment: '🟨 (-)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: 6, minutes: 26, goals: 0, assists: 1, cards: 1, comment: '🟨↩️🅰️ (7,1+🅰️)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Sancionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: 19, minutes: 69, goals: 2, assists: 1, cards: 0, comment: '↪️⚽⚽🅰️ (10+⚽⚽+🅰️)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'No convocado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Lesionado' },
+        ]
+      },
+
+      {
+        id: 26, name: 'Manu (JB)', pos: 'Defensa', status: 'OK', special: true, performances: [
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: 3, minutes: 29, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,6)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+        ]
+      },
+      {
+        id: 27, name: 'Adri (JB)', pos: 'Defensa', status: 'OK', special: true, performances: [
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: -4, minutes: 89, goals: 0, assists: 0, cards: 0, comment: '🟥 (6,4+🟥)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: 1, minutes: 26, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,2)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+        ]
+      },
+      {
+        id: 28, name: 'M. Danini (JB)', pos: 'Atacante', status: 'OK', special: true, performances: [
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: 4, minutes: 26, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,9)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JB' },
+        ]
+      },
+      {
+        id: 29, name: 'Yago (JC)', pos: 'Defensa', status: 'OK', special: true, performances: [
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: 2, minutes: 10, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,5)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JC' },
+        ]
+      },
+      {
+        id: 30, name: 'Gael (JF)', pos: 'Atacante', status: 'OK', special: true, performances: [
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: -1, minutes: 14, goals: 0, assists: 0, cards: 0, comment: '↩️ (5,9)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+        ]
+      },
+      {
+        id: 31, name: 'Sergio (JF)', pos: 'Defensa', status: 'OK', special: true, performances: [
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'Victoria administrativa' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: 2, minutes: 17, goals: 0, assists: 0, cards: 0, comment: '↩️ (6,5)' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+          { points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: 'En el JF' },
+        ]
+      }
+    ];
+
+    // 📰 Noticias del equipo
+    const news = [
+      { playerId: null, title: 'Jornada 30', text: "CD Nuevo Boadilla 'D' 2-1 E.F.M.O. Boadilla 'B'", url: 'InformeJ30.html' },
+      { playerId: null, title: 'Jornada 29', text: "E.F.M.O. Boadilla 'B' 0-2 CD Galapagar 'C'", url: 'InformeJ29.html' },
+      { playerId: null, title: 'Jornada 28', text: "E.F.M.O. Boadilla 'B' 1-5 CDE Colegio Juan Pablo II", url: 'InformeJ28.html' },
+      { playerId: 25, title: 'Lesión', text: "Lesión de rodilla, 2-6 semanas" }, //Griñán
+      { playerId: null, title: 'Stats J24', text: "Estadísticas detalladas de la J24", url: 'StatsJ24.html' },
+      { playerId: null, title: 'Jornada 27', text: "UD Las Matas CF 3-0 E.F.M.O. Boadilla 'B'", url: 'InformeJ27.html' },
+      { playerId: null, title: 'Jornada 26', text: "E.F.M.O. Boadilla 'B' 4-1 Escuela Europea CF", url: 'InformeJ26.html' },
+      { playerId: 17, title: 'Duda', text: "Molestias, 4-6 semanas" }, //Pablo
+      { playerId: null, title: 'Jornada 25', text: "CDE Delta Juventud FC 2-6 E.F.M.O. Boadilla 'B'", url: 'InformeJ25.html' },
+      { playerId: 22, title: 'Duda', text: "Esguince de tobillo, 4-8 semanas" }, //Panizo
+      { playerId: null, title: 'Stats J11', text: "Estadísticas detalladas de la J11", url: 'StatsJ11.html' },
+      { playerId: null, title: 'Jornada 24', text: "E.F.M.O. Boadilla 'B' 1-2 EE PP San Fernando Escolapios Pozuelo", url: 'InformeJ24.html' },
+      { playerId: null, title: 'Jornada 23', text: "CDE Aupa - Mentema Boadilla 'A' 1-2 E.F.M.O. Boadilla 'B'", url: 'InformeJ23.html' },
+      // { playerId: 10, title: 'Duda', text: "Corte en la cabeza, 1-2 semanas" }, //Infante
+      { playerId: null, title: 'Stats J10', text: "Estadísticas detalladas de la J10", url: 'StatsJ10.html' },
+      { playerId: null, title: 'Stats J20', text: "Estadísticas detalladas de la J20", url: 'StatsJ20.html' },
+      // { playerId: 6, title: 'Duda', text: "Lesión de isquios, 2-5 semanas" }, //Rafa
+      { playerId: null, title: 'Jornada 22', text: "E.F.M.O. Boadilla 'B' 2-0 CDE Fútbol Club Samba-Las Rozas" },
+      { playerId: null, title: 'Jornada 21', text: "CD Prodet Pozuelo 0-0 E.F.M.O. Boadilla 'B'", url: 'InformeJ21.html' },
+      // { playerId: 11, title: 'Duda', text: "Lesión de rodilla, 3-6 semanas" }, //Molina
+      { playerId: null, title: 'Jornada 20', text: "E.F.M.O. Boadilla 'B' 1-3 CD Retamar", url: 'InformeJ20.html' },
+      { playerId: 8, title: 'Duda', text: "Esguince de tobillo, 4-6 semanas" }, //Rodri
+      { playerId: null, title: 'Jornada 19', text: "CD Puerta de Madrid 'B' 3-2 E.F.M.O. Boadilla 'B'", url: 'InformeJ19.html' },
+      { playerId: null, title: 'Jornada 18', text: "E.F.M.O. Boadilla 'B' 1-2 Gimnástica Colmenarejo CD 'B'", url: 'InformeJ18.html' },
+      { playerId: null, title: 'Stats J17', text: "Estadísticas detalladas de la J17", url: 'StatsJ17.html' },
+      { playerId: null, title: 'Jornada 17', text: "CDE F.B. Dptvo. Torrelodones 5-3 E.F.M.O. Boadilla 'B'", url: 'InformeJ17.html' },
+      { playerId: null, title: 'Jornada 16', text: "E.F.M.O. Boadilla 'B' 1-2 CF Rayo Majadahonda 'B'", url: 'InformeJ16.html' },
+      { playerId: 3, title: 'Duda', text: "Molestias en las rodillas y hombros, 2-3 meses" }, //Álvaro
+      // { playerId: 9, title: 'Duda', text: "Rotura de isquios, 6-8 semanas" }, //Adriano
+      { playerId: null, title: 'Jornada 15', text: "E.F.M.O. Boadilla 'B' 0-0 CD Nuevo Boadilla 'D'", url: 'InformeJ15.html' },
+      { playerId: null, title: 'Stats J14', text: "Estadísticas detalladas de la J14", url: 'StatsJ14.html' },
+      { playerId: 13, title: 'Duda', text: "Fisura en la órbita, 6-8 semanas" }, //Zarcero
+      { playerId: null, title: 'Jornada 14', text: "CD Galapagar 'C' 4-1 E.F.M.O. Boadilla 'B'", url: 'InformeJ14.html' },
+      { playerId: null, title: 'Jornada 13', text: "CDE Colegio Juan Pablo II 4-1 E.F.M.O. Boadilla 'B'", url: 'InformeJ13.html' },
+      { playerId: null, title: 'Stats J8', text: "Estadísticas detalladas de la J8", url: 'StatsJ8.html' },
+      { playerId: null, title: 'Jornada 12', text: "E.F.M.O. Boadilla 'B' 1-6 UD Las Matas CF", url: 'InformeJ12.html' },
+      { playerId: null, title: 'Jornada 11', text: "Escuela Europea CF 3-3 E.F.M.O. Boadilla 'B'", url: 'InformeJ11.html' },
+      { playerId: null, title: 'Jornada 10', text: "E.F.M.O. Boadilla 'B' 1-1 CDE Delta Juventud FC", url: 'InformeJ10.html' },
+      { playerId: null, title: 'Jornada 9', text: "EE PP San Fernando Escolapios Pozuelo 4-2 E.F.M.O. Boadilla 'B'", url: 'InformeJ9.html' },
+      { playerId: null, title: 'Jornada 8', text: "E.F.M.O. Boadilla 'B' 2-2 CDE Aupa - Mentema Boadilla 'A'", url: 'InformeJ8.html' },
+      { playerId: null, title: 'Jornada 7', text: "CDE Fútbol Club Samba-Las Rozas 1-1 E.F.M.O. Boadilla 'B'", url: 'InformeJ7.html' },
+      { playerId: null, title: 'Jornada 6', text: "E.F.M.O. Boadilla 'B' 2-1 CD Prodet Pozuelo", url: 'InformeJ6.html' },
+      { playerId: null, title: 'Jornada 5', text: "CD Retamar 3-2 E.F.M.O. Boadilla 'B'", url: 'InformeJ5.html' },
+      { playerId: null, title: 'Jornada 4', text: "E.F.M.O. Boadilla 'B' 0-1 CD Puerta de Madrid 'B'", url: 'InformeJ4.html' },
+      // { playerId: 8, title: 'Duda', text: "Pubalgia, 7-10 semanas" }, //Rodri
+      { playerId: null, title: 'Jornada 3', text: "Gimnástica Colmenarejo CD 'B' 4-2 E.F.M.O. Boadilla 'B'", url: 'InformeJ3.html' },
+      { playerId: null, title: 'Jornada 2', text: "E.F.M.O. Boadilla 'B' 1-3 CDE F.B. Dptvo. Torrelodones", url: 'InformeJ2.html' },
+      { playerId: null, title: 'Jornada 1', text: "CF Rayo Majadahonda 'B' 1-0 E.F.M.O. Boadilla 'B'", url: 'InformeJ1.html' },
+      { playerId: null, title: 'Lesiones', text: "Para ver las lesiones o dudas, clica en el jugador y verás la información sobre su estado" }
+    ];
+
+    // Render helpers
+    function renderScoreBadge(score, jornada) {
+      if (score === null) {
+        if (jornada === 22) return `<span class='score-badge score-null'>VA</span>`;
+        if (jornada === 21) return `<span class='score-badge score-null'>FA</span>`;
+        return `<span class='score-badge score-null'>-</span>`;
+      }
+
+      if (score < 0) return `<span class='score-badge score-red'>${score}</span>`;
+      if (score === 0) return `<span class='score-badge score-gray'>${score}</span>`;
+      if (score >= 1 && score <= 4) return `<span class='score-badge score-yellow'>${score}</span>`;
+      if (score >= 5 && score <= 9) return `<span class='score-badge score-green'>${score}</span>`;
+      return `<span class='score-badge score-blue'>${score}</span>`;
+    }
+
+    function getPositionClass(pos) {
+      switch (pos) {
+        case 'Portero': return 'position-goalkeeper';
+        case 'Defensa': return 'position-defender';
+        case 'Centrocampista': return 'position-midfielder';
+        case 'Atacante': return 'position-attacker';
+        default: return '';
+      }
+    }
+
+    function getModalPositionClass(pos) {
+      switch (pos) {
+        case 'Portero': return 'modal-goalkeeper';
+        case 'Defensa': return 'modal-defender';
+        case 'Centrocampista': return 'modal-midfielder';
+        case 'Atacante': return 'modal-attacker';
+        default: return '';
+      }
+    }
+
+    function getStatusClass(status) {
+      switch (status) {
+        case 'OK': return 'status-available';
+        case 'Lesionado': return 'status-injured';
+        case 'Duda': return 'status-doubt';
+        default: return 'status-available';
+      }
+    }
+
+    function getCardStatusClass(status) {
+      switch (status) {
+        case 'OK': return 'available';
+        case 'Lesionado': return 'injured';
+        case 'Duda': return 'doubt';
+        default: return 'available';
+      }
+    }
+
+    function renderStatusBadge(status) {
+      switch (status) {
+        case 'OK': return `<span class='player-status status-available'><i class="fas fa-check-circle mr-1"></i>Disponible</span>`;
+        case 'Lesionado': return `<span class='player-status status-injured'><i class="fas fa-user-injured mr-1"></i>Lesionado</span>`;
+        case 'Duda': return `<span class='player-status status-doubt'><i class="fas fa-question-circle mr-1"></i>Duda</span>`;
+        default: return `<span class='player-status status-available'>Disponible</span>`;
+      }
+    }
+
+    function calculateTotals(perfs) {
+      return perfs.reduce((acc, p) => {
+        if (p.points !== null) acc.points += p.points;
+        acc.minutes += p.minutes;
+        acc.goals += p.goals;
+        acc.assists += p.assists;
+        acc.cards += p.cards;
+        return acc;
+      }, { points: 0, minutes: 0, goals: 0, assists: 0, cards: 0 });
+    }
+
+    function calculateAvg(perfs) {
+      const valid = perfs.filter(p => p.points !== null).map(p => p.points);
+      if (valid.length === 0) return 0;
+      return (valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(2);
+    }
+
+    function renderInjuryFeed() {
+      const feed = document.getElementById('injuryFeed');
+      feed.innerHTML = '';
+
+      // Solo mostrar noticias generales (sin jugador vinculado)
+      const generalNews = news.filter(n => n.playerId === null);
+
+      generalNews.forEach(n => {
+        const div = document.createElement('div');
+        div.className = 'news-item';
+
+        // Verificar si la noticia tiene URL
+        if (n.url) {
+          div.innerHTML = `
+        <a href="${n.url}" class="block hover:no-underline">
+          <div class="news-title">${n.title} <i class="fas fa-external-link-alt text-xs ml-1"></i></div>
+          <div class="news-text">${n.text}</div>
+        </a>
+      `;
+        } else {
+          div.innerHTML = `
+        <div class="news-title">${n.title}</div>
+        <div class="news-text">${n.text}</div>
+      `;
+        }
+
+        feed.appendChild(div);
+      });
+    }
+
+    // Nueva función para renderizar tarjetas individuales
+    function renderPlayerCard(p, isSpecial = false) {
+      const lastFive = p.performances.slice(-5);
+      const totals = calculateTotals(p.performances);
+      const avgPoints = calculateAvg(p.performances);
+
+      const card = document.createElement('div');
+      card.className = `player-card ${getCardStatusClass(p.status)} ${isSpecial ? 'special-player' : ''}`;
+
+      // Para jugadores especiales, mostrar solo jornadas donde jugaron
+      const recentPerformances = isSpecial ?
+        p.performances.filter(perf => perf.minutes > 0 || perf.points !== null).slice(-5) :
+        lastFive;
+
+      card.innerHTML = `
+      <div class="player-header">
+        <div class="player-info">
+          <div class="player-name">${p.name}${isSpecial ? ' <span class="text-xs text-gray-400"></span>' : ''}</div>
+          <div class="player-position ${getPositionClass(p.pos)}">${p.pos}</div>
+        </div>
+        <div class="player-points">
+          <div class="points-label">Puntos</div>
+          <div class="points-value">${totals.points}</div>
+          <div class="points-avg">Media: ${avgPoints}</div>
+        </div>
+      </div>
+
+      <div class="player-performance">
+        <div class="performance-label">${isSpecial ? 'Últimas apariciones' : 'Últimas jornadas'}</div>
+        <div class="performance-badges">
+          ${recentPerformances.map((l, i, arr) => {
+        const jornadaReal = p.performances.length - arr.length + i + 1;
+        return renderScoreBadge(l.points, jornadaReal);
+      }).join('')}
+          ${recentPerformances.length === 0 && isSpecial ?
+          '<span class="text-xs text-gray-500 italic">No ha jugado aún</span>' : ''}
+        </div>
+      </div>
+
+      <div>
+        ${renderStatusBadge(p.status)}
+        ${isSpecial ? '<div class="mt-2 text-xs text-gray-400 italic">Jugador de otro equipo</div>' : ''}
+      </div>
+    `;
+
+      card.onclick = () => openModal(p.id);
+      return card;
+    }
+
+    function render() {
+      const grid = document.getElementById('gridView');
+      const posFilter = document.getElementById('positionFilter').value;
+      const statusFilter = document.getElementById('statusFilter').value;
+
+      // Verificar si hay filtros activos (no "all")
+      const hasActiveFilters = posFilter !== 'all' || statusFilter !== 'all';
+
+      // Separar jugadores regulares y especiales
+      const regularPlayers = players.filter(p =>
+        !p.special &&
+        (posFilter === 'all' || p.pos === posFilter) &&
+        (statusFilter === 'all' || p.status === statusFilter)
+      );
+
+      // Los jugadores especiales SOLO aparecen si NO hay filtros activos
+      const specialPlayers = !hasActiveFilters ?
+        players.filter(p =>
+          p.special &&
+          (posFilter === 'all' || p.pos === posFilter) &&
+          (statusFilter === 'all' || p.status === statusFilter)
+        ) : [];
+
+      grid.innerHTML = '';
+
+      // Renderizar jugadores regulares primero
+      regularPlayers.forEach(p => {
+        grid.appendChild(renderPlayerCard(p, false));
+      });
+
+      // Si hay jugadores especiales y NO hay filtros activos, añadir separador y luego los especiales
+      if (specialPlayers.length > 0 && !hasActiveFilters) {
+        const separator = document.createElement('div');
+        separator.className = 'special-players-separator';
+        separator.innerHTML = `<span>Jugadores de otros equipos</span>`;
+        grid.appendChild(separator);
+
+        specialPlayers.forEach(p => {
+          grid.appendChild(renderPlayerCard(p, true));
+        });
+      }
+
+      // Actualizar contadores - SOLO jugadores regulares
+      const allRegularPlayers = players.filter(p => !p.special);
+      document.getElementById('playerCount').textContent = allRegularPlayers.length;
+      document.getElementById('injuredCount').textContent = allRegularPlayers.filter(p => p.status === "Lesionado").length;
+      document.getElementById('doubtCount').textContent = allRegularPlayers.filter(p => p.status === "Duda").length;
+
+      // Mostrar cuántos jugadores se están viendo
+      // IMPORTANTE: NUNCA contar jugadores especiales en "Mostrando X"
+      const showingCount = regularPlayers.length; // Solo regulares
+      const totalRegularCount = allRegularPlayers.length; // Solo regulares
+
+      document.getElementById('showingCount').textContent = showingCount;
+      document.getElementById('totalPlayers').textContent = totalRegularCount;
+
+      renderInjuryFeed();
+    }
+
+    function openModal(id) {
+      const p = players.find(x => x.id === id);
+      if (!p) return;
+
+      document.getElementById('modalName').textContent = p.name;
+      document.getElementById('modalPosition').textContent = p.pos;
+      document.getElementById('modalPosition').className = `modal-player-position ${getModalPositionClass(p.pos)}`;
+
+      const totals = calculateTotals(p.performances);
+      document.getElementById('modalPoints').textContent = totals.points;
+      document.getElementById('modalMinutes').textContent = totals.minutes;
+      document.getElementById('modalGoals').textContent = totals.goals;
+      document.getElementById('modalAssists').textContent = totals.assists;
+      document.getElementById('modalCards').textContent = totals.cards;
+      document.getElementById('modalAvgPoints').textContent = calculateAvg(p.performances);
+
+      // Actualizar estado en el modal
+      const modalStatus = document.getElementById('modalStatus');
+      modalStatus.className = `player-status ${getStatusClass(p.status)}`;
+      modalStatus.innerHTML = renderStatusBadge(p.status).replace('player-status', '');
+
+      const perfDiv = document.getElementById('modalPerformances');
+      perfDiv.innerHTML = '';
+
+      const modalNews = document.getElementById('modalNews');
+      modalNews.innerHTML = '';
+
+      // Mostrar noticia asociada (si existe)
+      const playerNews = news.find(n => n.playerId === p.id);
+      if (playerNews) {
+        const newsDiv = document.createElement('div');
+        // Determinar la clase según el tipo de noticia
+        const newsClass = playerNews.title === 'Lesión' ? 'modal-news-injury' : 'modal-news-doubt';
+        newsDiv.className = `modal-news-item ${newsClass}`;
+        newsDiv.innerHTML = `
+          <div class="modal-news-title">
+            <i class="fas fa-exclamation-circle"></i>
+            ${playerNews.title}
+          </div>
+          <div class="modal-news-text">${playerNews.text}</div>
+        `;
+        modalNews.appendChild(newsDiv);
+      }
+
+      // Mostrar actuaciones
+      p.performances.forEach((perf, i) => {
+        const div = document.createElement('div');
+        div.className = 'performance-item';
+        div.innerHTML = `
+          <div class="performance-match">
+            Jornada ${i + 1}: ${renderScoreBadge(perf.points)}
+          </div>
+          <div class="performance-comment">${perf.comment}</div>
+        `;
+        perfDiv.appendChild(div);
+      });
+
+      // Mostrar modal
+      document.getElementById('statModal').classList.add('active');
+    }
+
+    // Event listeners
+    document.getElementById('positionFilter').addEventListener('change', render);
+    document.getElementById('statusFilter').addEventListener('change', render);
+
+    document.getElementById('closeModal').addEventListener('click', () => {
+      document.getElementById('statModal').classList.remove('active');
+    });
+
+    document.getElementById('statModal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('statModal')) {
+        document.getElementById('statModal').classList.remove('active');
+      }
+    });
+
+    // ── Scoring helper (mirrors InformeEditor.html logic) ──
+    function ratingToPoints(ratingStr, goals, assists, cards, position) {
+      if (!ratingStr || ratingStr === '-') return null;
+      const r = parseFloat(String(ratingStr).replace(',', '.'));
+      if (isNaN(r)) return null;
+      let pts = 0;
+      if (r >= 9.3) pts = 12;
+      else if (r >= 8.6) pts = 11;
+      else if (r >= 8.0) pts = 10;
+      else if (r >= 7.8) pts = 9;
+      else if (r >= 7.6) pts = 8;
+      else if (r >= 7.4) pts = 7;
+      else if (r >= 7.2) pts = 6;
+      else if (r >= 7.0) pts = 5;
+      else if (r >= 6.8) pts = 4;
+      else if (r >= 6.6) pts = 3;
+      else if (r >= 6.4) pts = 2;
+      else if (r >= 6.2) pts = 1;
+      else if (r >= 6.0) pts = 0;
+      else if (r >= 5.8) pts = -1;
+      else if (r >= 5.4) pts = -2;
+      else if (r >= 5.0) pts = -3;
+      else pts = -4;
+      if (assists > 0) pts += assists * 1;
+      const pos = (position || '').toLowerCase();
+      if (goals > 0) {
+        let bonusGoal = 3;
+        if (pos.includes('portero')) bonusGoal = 6;
+        else if (pos.includes('defensa')) bonusGoal = 5;
+        else if (pos.includes('centrocampista')) bonusGoal = 4;
+        pts += goals * bonusGoal;
+      }
+      if (cards === '🟥') pts -= 6;
+      else if (cards === '2🟨→🟥') pts -= 3;
+      else if (cards === '🔴🅿️') pts -= 4;
+      return pts;
+    }
+
+    function buildAutoComment(ratingStr, goals, assists, cards, wasSubIn, wasSubOut) {
+      let c = '';
+      if (cards) c += cards + ' ';
+      if (goals > 0) c += '⚽'.repeat(goals);
+      if (assists > 0) c += '🅰️'.repeat(assists);
+      if (wasSubOut) c += '↪️ ';
+      if (wasSubIn) c += '↩️ ';
+      if (ratingStr && ratingStr !== '-') {
+        const bonusParts = [];
+        if (goals > 0) bonusParts.push('⚽'.repeat(goals));
+        if (assists > 0) bonusParts.push('🅰️'.repeat(assists));
+        c += `(${ratingStr}${bonusParts.length ? '+' + bonusParts.join('+') : ''})`;
+      }
+      return c.trim() || '-';
+    }
+
+    // ── Merge new jornadas from static MATCH_DATA into players array ──
+    function initWithStaticData() {
+      // Sync basic info (status, etc.) from players.js
+      if (typeof PLAYERS !== 'undefined') {
+        players.forEach(p => {
+          const base = PLAYERS.find(x => x.id === p.id);
+          if (base) {
+            p.status = base.status;
+            // potential other fields to sync
+          }
+        });
+      }
+
+      if (typeof MATCH_DATA !== 'undefined' && MATCH_DATA.length > 0) {
+        MATCH_DATA.forEach(jornada => {
+          const jornadaIdx = jornada.jornada - 1; // 0-based index
+
+          const minutesMap = {};
+          const subInMap = {};
+          const subOutMap = {};
+
+          jornada.titulares.forEach(t => { minutesMap[t.id] = 90; });
+          jornada.suplentes.forEach(s => { minutesMap[s.id] = 0; });
+
+          (jornada.cambios || []).forEach(c => {
+            const minPlayed = 90 - c.minuto;
+            minutesMap[c.sale] = c.minuto;
+            minutesMap[c.entra] = minPlayed;
+            subInMap[c.entra] = true;
+            subOutMap[c.sale] = true;
+          });
+
+          players.forEach(player => {
+            const titular = jornada.titulares.find(t => t.id === player.id);
+            const suplente = jornada.suplentes.find(s => s.id === player.id);
+            const entry = titular || suplente;
+
+            while (player.performances.length < jornadaIdx) {
+              player.performances.push({ points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' });
+            }
+
+            if (entry) {
+              const mins = minutesMap[player.id] !== undefined ? minutesMap[player.id] : (titular ? 90 : 0);
+              const wasSubIn = !!subInMap[player.id];
+              const wasSubOut = !!subOutMap[player.id];
+              const goals = entry.goals || 0;
+              const assists = entry.assists || 0;
+              const cards = entry.cards || null;
+              const rating = entry.rating || '-';
+              const pts = ratingToPoints(rating, goals, assists, cards, player.pos);
+              const comment = buildAutoComment(rating, goals, assists, cards, wasSubIn, wasSubOut);
+
+              const perf = { points: pts, minutes: mins, goals, assists, cards: cards ? 1 : 0, comment };
+
+              if (player.performances.length === jornadaIdx) {
+                player.performances.push(perf);
+              } else {
+                player.performances[jornadaIdx] = perf;
+              }
+            } else if (player.performances.length === jornadaIdx) {
+              player.performances.push({ points: null, minutes: 0, goals: 0, assists: 0, cards: 0, comment: '-' });
+            }
+          });
+        });
+      }
+
+      render();
+    }
+
+    // Inicializar
+    initWithStaticData();
+  </script>
+</body>
+
+</html>

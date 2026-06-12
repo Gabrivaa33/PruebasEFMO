@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor de Informes (Estático) – EFMO</title>
+    <!-- Carga de datos base -->
+    <script src="players.js"></script>
+    <script src="matchData.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            --bg: #0c1a2e;
+            --surface: rgba(255, 255, 255, 0.05);
+            --surface2: rgba(255, 255, 255, 0.09);
+            --border: rgba(255, 255, 255, 0.12);
+            --accent: #00b4d8;
+            --green: #10b981;
+            --red: #ef4444;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0c1a2e 0%, #03045e 60%, #001233 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 24px 16px 60px;
+        }
+
+        .app {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--accent), #caf0f8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: .9rem;
+            line-height: 1.5;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* SECTIONS */
+        .section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(10px);
+        }
+
+        .section h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section h2 span {
+            font-size: 1.3rem;
+        }
+
+        /* GRID GENERAL */
+        .gen-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: .8rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: .875rem;
+            font-family: inherit;
+            transition: all .2s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        /* TABLES */
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .85rem;
+        }
+
+        thead th {
+            padding: 10px;
+            text-align: left;
+            color: var(--muted);
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 8px 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        tbody td input[type=number] {
+            width: 70px;
+            text-align: center;
+        }
+
+        .col-narrow {
+            width: 75px;
+        }
+
+        .col-mid {
+            width: 95px;
+        }
+
+        .col-wide {
+            min-width: 180px;
+        }
+
+        /* JORNADAS EXISTENTES */
+        .catalog {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .j-btn {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: .85rem;
+            cursor: pointer;
+            transition: all .2s;
+            color: var(--text);
+        }
+
+        .j-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .j-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        /* BUTTONS */
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 24px;
+            justify-content: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: .95rem;
+            cursor: pointer;
+            border: none;
+            transition: all .2s;
+            font-family: inherit;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #0077b6);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(0, 180, 216, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+            box-shadow: 0 6px 20px rgba(0, 180, 216, 0.4);
+        }
+
+        .btn-ghost {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid var(--red);
+            color: var(--red);
+        }
+
+        .btn-danger:hover {
+            background: var(--red);
+            color: white;
+        }
+
+        /* SIDE NOTE */
+        .alert {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid #f59e0b;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 24px;
+            color: #f59e0b;
+            font-size: .85rem;
+            line-height: 1.5;
+        }
+
+        .alert b {
+            text-decoration: underline;
+        }
+
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: .9rem;
+            z-index: 100;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: none;
+            border: 1px solid var(--accent);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <header>
+            <h1>⚽ Editor de Informes EFMO</h1>
+            <p class="subtitle">Gestiona las jornadas de forma visual. Rellena los datos y descarga el archivo
+                <b>matchData.js</b> actualizado para refrescar tu web.
+            </p>
+        </header>
+
+        <div class="alert">
+            <b>Instrucciones:</b> 1. Rellena los datos del partido. | 2. Pulsa <b>📥 Descargar matchData.js</b>. | 3.
+            Mueve el archivo descargado a la carpeta de la web (reemplazando el anterior). | 4. ¡Listo!
+        </div>
+
+        <!-- JORNADAS GUARDADAS -->
+        <div class="section">
+            <h2><span>📂</span> Jornadas en matchData.js</h2>
+            <div id="catalog" class="catalog"></div>
+            <div style="margin-top:16px; font-size:.8rem; color:var(--muted)">
+                Selecciona una jornada para editarla o pulsa "Limpiar" para añadir una nueva.
+            </div>
+        </div>
+
+        <!-- DATOS GENERALES -->
+        <div class="section">
+            <h2><span>📅</span> Datos del Partido</h2>
+            <div class="gen-grid">
+                <div><label>Nº Jornada</label><input type="number" id="fJornada" placeholder="31"></div>
+                <div><label>Rival</label><input type="text" id="fRival" placeholder="Rival FC"></div>
+                <div><label>Resultado</label><input type="text" id="fResultado" placeholder="2-1"></div>
+                <div><label>Formación</label>
+                    <select id="fFormacion">
+                        <option>4-3-3</option>
+                        <option>4-4-2</option>
+                        <option>4-2-3-1</option>
+                        <option>3-4-3</option>
+                        <option>3-5-2</option>
+                        <option>4-5-1</option>
+                        <option>5-3-2</option>
+                        <option>4-1-4-1</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- TITULARES -->
+        <div class="section">
+            <h2><span>🟢</span> Titulares (11)</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th class="col-wide">Jugador</th>
+                            <th class="col-narrow">Dorsal</th>
+                            <th class="col-mid">Nota</th>
+                            <th class="col-narrow">⚽ Goles</th>
+                            <th class="col-narrow">🅰️ Asist.</th>
+                            <th>Tarjeta</th>
+                        </tr>
+                    </thead>
+                    <tbody id="titularesTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SUPLENTES -->
+        <div class="section">
+            <h2><span>🔵</span> Suplentes</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th class="col-wide">Jugador</th>
+                            <th class="col-narrow">Dorsal</th>
+                            <th class="col-mid">Nota</th>
+                            <th class="col-narrow">⚽ Goles</th>
+                            <th class="col-narrow">🅰️ Asist.</th>
+                            <th>Tarjeta</th>
+                        </tr>
+                    </thead>
+                    <tbody id="suplentesTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- CAMBIOS -->
+        <div class="section">
+            <h2><span>🔄</span> Cambios</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th class="col-narrow">Minuto</th>
+                            <th class="col-wide">Sale ↪️</th>
+                            <th class="col-wide">Entra ↩️</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cambiosTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- GOLES -->
+        <div class="section">
+            <h2><span>⚽</span> Goles Detallados (opcional)</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th class="col-narrow">Minuto</th>
+                            <th class="col-wide">Goleador</th>
+                            <th class="col-wide">Asistente</th>
+                        </tr>
+                    </thead>
+                    <tbody id="golesTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ACCIONES -->
+        <div class="btn-row">
+            <button class="btn btn-primary" onclick="downloadData()">📥 Descargar matchData.js</button>
+            <button class="btn btn-ghost" onclick="resetForm()">✨ Limpiar Formulario</button>
+            <button class="btn btn-danger" onclick="deleteJornada()">🗑️ Eliminar de la lista</button>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        // ── Init & Render ──
+        function init() {
+            renderCatalog();
+            buildTableRows('titularesTable', 11);
+            buildTableRows('suplentesTable', 9);
+            buildCambioRows(7);
+            buildGolesRows(10);
+        }
+
+        function renderCatalog() {
+            const div = document.getElementById('catalog');
+            if (!MATCH_DATA || MATCH_DATA.length === 0) {
+                div.innerHTML = '<em style="color:var(--muted)">No hay datos cargados aún.</em>';
+                return;
+            }
+            div.innerHTML = MATCH_DATA.map(j =>
+                `<button class="j-btn" onclick="loadJornada(${j.jornada})">J${j.jornada} vs ${j.rival}</button>`
+            ).join('');
+        }
+
+        function buildTableRows(id, count) {
+            const tbody = document.getElementById(id);
+            tbody.innerHTML = '';
+            const mainPlayers = PLAYERS.filter(p => !p.special);
+            const special = PLAYERS.filter(p => p.special);
+
+            const playerOptions = `<option value="">-- Seleccionar --</option>
+      <optgroup label="Plantilla">
+        ${mainPlayers.map(p => `<option value="${p.id}">${p.name} (${p.pos})</option>`).join('')}
+      </optgroup>
+      <optgroup label="Otros/Cedidos">
+        ${special.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
+      </optgroup>`;
+
+            for (let i = 1; i <= count; i++) {
+                tbody.innerHTML += `<tr>
+        <td style="color:var(--muted)">${i}</td>
+        <td><select class="p-id">${playerOptions}</select></td>
+        <td><input type="text" class="p-dorsal" placeholder="10"></td>
+        <td><input type="text" class="p-rating" placeholder="7,0"></td>
+        <td><input type="number" class="p-goals" value="0"></td>
+        <td><input type="number" class="p-assists" value="0"></td>
+        <td>
+          <select class="p-cards">
+            <option value="">—</option>
+            <option value="🟨">🟨 Amarilla</option>
+            <option value="🟥">🟥 Roja Directa</option>
+            <option value="2🟨→🟥">🟨🟥 Doble Amarilla</option>
+            <option value="🧤">🧤 Portería Cero</option>
+          </select>
+        </td>
+      </tr>`;
+            }
+        }
+
+        function buildCambioRows(count) {
+            const tbody = document.getElementById('cambiosTable');
+            tbody.innerHTML = '';
+            const playerOptions = `<option value="">-- Jugador --</option>${PLAYERS.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}`;
+            for (let i = 1; i <= count; i++) {
+                tbody.innerHTML += `<tr>
+        <td style="color:var(--muted)">${i}</td>
+        <td><input type="number" class="c-min" placeholder="45"></td>
+        <td><select class="c-sale">${playerOptions}</select></td>
+        <td><select class="c-entra">${playerOptions}</select></td>
+      </tr>`;
+            }
+        }
+
+        function buildGolesRows(count) {
+            const tbody = document.getElementById('golesTable');
+            tbody.innerHTML = '';
+            const playerOptions = `<option value="">-- Jugador --</option>${PLAYERS.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}`;
+            for (let i = 1; i <= count; i++) {
+                tbody.innerHTML += `<tr>
+        <td style="color:var(--muted)">${i}</td>
+        <td><input type="number" class="g-min" placeholder="20"></td>
+        <td><select class="g-goal">${playerOptions}</select></td>
+        <td><select class="g-asist">${playerOptions}</select></td>
+      </tr>`;
+            }
+        }
+
+        // ── Logic ──
+        function loadJornada(num) {
+            const j = MATCH_DATA.find(x => x.jornada === num);
+            if (!j) return;
+            document.getElementById('fJornada').value = j.jornada;
+            document.getElementById('fRival').value = j.rival;
+            document.getElementById('fResultado').value = j.resultado;
+            document.getElementById('fFormacion').value = j.formacion;
+
+            function fillTable(tbodyId, data) {
+                const rows = document.querySelectorAll(`#${tbodyId} tr`);
+                rows.forEach((tr, i) => {
+                    const d = (data || [])[i];
+                    if (d) {
+                        tr.querySelector('.p-id').value = d.id;
+                        tr.querySelector('.p-dorsal').value = d.dorsal;
+                        tr.querySelector('.p-rating').value = d.rating;
+                        tr.querySelector('.p-goals').value = d.goals;
+                        tr.querySelector('.p-assists').value = d.assists;
+                        tr.querySelector('.p-cards').value = d.cards || '';
+                    } else {
+                        tr.querySelector('.p-id').value = '';
+                        tr.querySelector('.p-dorsal').value = '';
+                        tr.querySelector('.p-rating').value = '';
+                        tr.querySelector('.p-goals').value = 0;
+                        tr.querySelector('.p-assists').value = 0;
+                        tr.querySelector('.p-cards').value = '';
+                    }
+                });
+            }
+            fillTable('titularesTable', j.titulares);
+            fillTable('suplentesTable', j.suplentes);
+
+            // Cambios
+            const cRows = document.querySelectorAll('#cambiosTable tr');
+            cRows.forEach((tr, i) => {
+                const c = (j.cambios || [])[i];
+                if (c) {
+                    tr.querySelector('.c-min').value = c.minuto;
+                    tr.querySelector('.c-sale').value = c.sale;
+                    tr.querySelector('.c-entra').value = c.entra;
+                } else {
+                    tr.querySelector('.c-min').value = '';
+                    tr.querySelector('.c-sale').value = '';
+                    tr.querySelector('.c-entra').value = '';
+                }
+            });
+
+            // Goles
+            const gRows = document.querySelectorAll('#golesTable tr');
+            gRows.forEach((tr, i) => {
+                const g = (j.goles || [])[i];
+                if (g) {
+                    tr.querySelector('.g-min').value = g.minuto;
+                    tr.querySelector('.g-goal').value = g.goleador;
+                    tr.querySelector('.g-asist').value = g.asistente || '';
+                } else {
+                    tr.querySelector('.g-min').value = '';
+                    tr.querySelector('.g-goal').value = '';
+                    tr.querySelector('.g-asist').value = '';
+                }
+            });
+
+            showToast(`Jornada ${num} cargada.`);
+        }
+
+        function collectData() {
+            const jornada = parseInt(document.getElementById('fJornada').value);
+            if (!jornada) return alert("Indica el número de jornada");
+
+            function getList(tbodyId) {
+                const list = [];
+                document.querySelectorAll(`#${tbodyId} tr`).forEach(tr => {
+                    const id = parseInt(tr.querySelector('.p-id').value);
+                    if (!id) return;
+                    list.push({
+                        id,
+                        dorsal: tr.querySelector('.p-dorsal').value || '00',
+                        rating: tr.querySelector('.p-rating').value.replace('.', ',') || '-',
+                        goals: parseInt(tr.querySelector('.p-goals').value) || 0,
+                        assists: parseInt(tr.querySelector('.p-assists').value) || 0,
+                        cards: tr.querySelector('.p-cards').value || null
+                    });
+                });
+                return list;
+            }
+
+            const titulares = getList('titularesTable');
+            const suplentes = getList('suplentesTable');
+
+            const cambios = [];
+            document.querySelectorAll('#cambiosTable tr').forEach(tr => {
+                const min = parseInt(tr.querySelector('.c-min').value);
+                const sale = parseInt(tr.querySelector('.c-sale').value);
+                const entra = parseInt(tr.querySelector('.c-entra').value);
+                if (min && sale && entra) cambios.push({ minuto: min, sale, entra });
+            });
+
+            const goles = [];
+            document.querySelectorAll('#golesTable tr').forEach(tr => {
+                const min = parseInt(tr.querySelector('.g-min').value);
+                const goal = parseInt(tr.querySelector('.g-goal').value);
+                const asist = parseInt(tr.querySelector('.g-asist').value);
+                if (min && goal) goles.push({ minuto: min, goleador: goal, asistente: asist || null });
+            });
+
+            return {
+                jornada,
+                rival: document.getElementById('fRival').value || 'Desconocido',
+                resultado: document.getElementById('fResultado').value || '0-0',
+                formacion: document.getElementById('fFormacion').value,
+                titulares,
+                suplentes,
+                cambios,
+                goles
+            };
+        }
+
+        function downloadData() {
+            const current = collectData();
+            if (!current) return;
+
+            // Actualizar el array global MATCH_DATA
+            const idx = MATCH_DATA.findIndex(j => j.jornada === current.jornada);
+            if (idx >= 0) MATCH_DATA[idx] = current;
+            else {
+                MATCH_DATA.push(current);
+                MATCH_DATA.sort((a, b) => a.jornada - b.jornada);
+            }
+
+            // Generar contenido del archivo
+            const content = `const MATCH_DATA = ${JSON.stringify(MATCH_DATA, null, 2)};`;
+
+            // Descargar
+            const blob = new Blob([content], { type: 'text/javascript' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'matchData.js';
+            a.click();
+
+            showToast("✅ Descarga iniciada. Reemplaza el archivo en tu carpeta.");
+            renderCatalog();
+        }
+
+        function resetForm() {
+            if (!confirm("¿Limpiar el formulario?")) return;
+            document.getElementById('fJornada').value = '';
+            document.getElementById('fRival').value = '';
+            document.getElementById('fResultado').value = '';
+            buildTableRows('titularesTable', 11);
+            buildTableRows('suplentesTable', 9);
+            buildCambioRows(7);
+            buildGolesRows(10);
+        }
+
+        function deleteJornada() {
+            const num = parseInt(document.getElementById('fJornada').value);
+            if (!num) return alert("Carga una jornada primero");
+            if (!confirm(`¿Eliminar la jornada ${num} de la lista? Deberás descargar el archivo de nuevo después.`)) return;
+
+            const idx = MATCH_DATA.findIndex(j => j.jornada === num);
+            if (idx >= 0) {
+                MATCH_DATA.splice(idx, 1);
+                renderCatalog();
+                resetForm();
+                showToast(`Jornada ${num} eliminada de la lista local.`);
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 3000);
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
